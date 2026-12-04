@@ -1,6 +1,9 @@
+url: "https://thinkingonthinking.com"
 permalink: '/:title/'
 markdown: kramdown
 highlighter: rouge
+# Optional: paste your Google Search Console HTML verification token below
+# google_site_verification: ""
 exclude:
   - Gemfile
   - Gemfile.lock

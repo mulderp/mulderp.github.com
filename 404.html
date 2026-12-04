@@ -1,0 +1,30 @@
+---
+layout: default
+title: Page not found
+permalink: /404.html
+noindex: true
+---
+
+<article class="ten columns offset-by-four" id="not-found-page">
+  <header class="ten columns" id="article-header">
+    <h1>Page not found (404)</h1>
+  </header>
+
+  <div class="ten columns" id="not-found-body">
+    <p>That page does not exist or may have moved.</p>
+    <p>
+      <a class="button" href="/">&larr; Back to homepage</a>
+      <a class="button" href="/#all-posts">Browse all posts</a>
+    </p>
+
+    <h3>Recent posts</h3>
+    <ul>
+      {% for post in site.posts limit: 5 %}
+      <li>
+        <a href="{{ post.url }}">{{ post.title }}</a>
+        <span class="gray">· {{ post.date | date: "%b %Y" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</article>
