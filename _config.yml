@@ -2,7 +2,6 @@ url: "https://thinkingonthinking.com"
 permalink: '/:title/'
 markdown: kramdown
 highlighter: rouge
-google_site_verification: "8x6pw1q_QNBxWx8Nd5sz7NL83iZ0N_olqA0kzYLHwV8"
 exclude:
   - Gemfile
   - Gemfile.lock
