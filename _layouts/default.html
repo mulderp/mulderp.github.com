@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     {% if page.title and page.title != "thinking_on thinking" %}{% assign page_title = page.title | append: " — thinking_on thinking" %}{% else %}{% assign page_title = "thinking_on thinking — Patrick Mulder" %}{% endif %}
-    {% assign default_description = "Patrick Mulder's notes on minds and machines, physical software, culture and chess, and learning software in Munich since 2012." %}
+    {% assign default_description = "Patrick Mulder's notes on minds, machines, technology and AI." %}
     {% if page.description %}{% assign page_description = page.description | strip_html | normalize_whitespace | truncate: 160 %}{% elsif page.excerpt %}{% assign page_description = page.excerpt | strip_html | normalize_whitespace | truncate: 160 %}{% else %}{% assign page_description = default_description %}{% endif %}
     {% assign canonical_url = page.url | replace: "index.html", "" | prepend: site.url %}
     <title>{{ page_title | escape }}</title>
@@ -15,7 +15,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
     <meta name="description" content="{{ page_description | escape }}" />
-    <meta name="keywords" content="thinking on thinking, marvin minsky, society of mind, physical software, hardware, embedded, chess, javascript, backbonejs, ruby, chef, arangodb">
+    <meta name="keywords" content="thinking on thinking, marvin minsky, society of mind, ai, diffusion, systems, hardware, embedded">
     {% if site.google_site_verification and site.google_site_verification != "" %}<meta name="google-site-verification" content="{{ site.google_site_verification | escape }}" />{% endif %}
     {% if page.noindex %}
     <meta name="robots" content="noindex, follow" />
@@ -103,17 +103,6 @@
           <ul id="me">
             <li>Patrick Mulder</li>
           </ul>
-
-          <nav class="sidebar-orbits" aria-label="Blog Orbits">
-            <p class="sidebar-nav-title">Orbits</p>
-            <ul>
-              <li><a href="/#planet-thinking-marvels"><span class="orbit-dot dot-marvels"></span>Thinking Marvels</a></li>
-              <li><a href="/#planet-physical-software"><span class="orbit-dot dot-hardware"></span>Physical Software</a></li>
-              <li><a href="/#planet-culture-chess"><span class="orbit-dot dot-culture"></span>Culture &amp; Chess</a></li>
-              <li><a href="/#planet-munich-lab"><span class="orbit-dot dot-munich"></span>Munich Lab &amp; Tech</a></li>
-              <li class="sidebar-nav-all"><a href="/#all-posts">All posts</a></li>
-            </ul>
-          </nav>
         </section>
       </div>
 
