@@ -3,15 +3,70 @@
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <title>{% if page.title and page.title != "thinking_on thinking" %}{{ page.title }} — thinking_on thinking{% else %}thinking_on thinking — Patrick Mulder{% endif %}</title>
+    {% if page.title and page.title != "thinking_on thinking" %}{% assign page_title = page.title | append: " — thinking_on thinking" %}{% else %}{% assign page_title = "thinking_on thinking — Patrick Mulder" %}{% endif %}
+    {% assign default_description = "Patrick Mulder's notes on minds and machines, physical software, culture and chess, and learning software in Munich since 2012." %}
+    {% if page.description %}{% assign page_description = page.description | strip_html | normalize_whitespace | truncate: 160 %}{% elsif page.excerpt %}{% assign page_description = page.excerpt | strip_html | normalize_whitespace | truncate: 160 %}{% else %}{% assign page_description = default_description %}{% endif %}
+    {% assign canonical_url = page.url | replace: "index.html", "" | prepend: site.url %}
+    <title>{{ page_title | escape }}</title>
 
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:400italic,400,600" rel="stylesheet" type="text/css">
     <link href="/atom.xml" rel="alternate" title="thinking_on thinking" type="application/atom+xml" />
     <link rel="shortcut icon" href="/static/images/favicon.png" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-    <meta name="description" content="Patrick Mulder's notes on minds and machines, physical software, culture and chess, and learning software in Munich since 2012." />
+    <meta name="description" content="{{ page_description | escape }}" />
     <meta name="keywords" content="thinking on thinking, marvin minsky, society of mind, physical software, hardware, embedded, chess, javascript, backbonejs, ruby, chef, arangodb">
+    {% if site.google_site_verification and site.google_site_verification != "" %}<meta name="google-site-verification" content="{{ site.google_site_verification | escape }}" />{% endif %}
+    {% if page.noindex %}
+    <meta name="robots" content="noindex, follow" />
+    {% else %}
+    <link rel="canonical" href="{{ canonical_url }}" />
+    {% endif %}
+
+    <meta property="og:site_name" content="thinking_on thinking" />
+    <meta property="og:title" content="{{ page_title | escape }}" />
+    <meta property="og:description" content="{{ page_description | escape }}" />
+    <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}" />
+    {% unless page.noindex %}<meta property="og:url" content="{{ canonical_url }}" />{% endunless %}
+    {% if page.layout == 'post' and page.date %}
+    <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}" />
+    <meta property="article:author" content="Patrick Mulder" />
+    {% endif %}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@mulpat" />
+    <meta name="twitter:title" content="{{ page_title | escape }}" />
+    <meta name="twitter:description" content="{{ page_description | escape }}" />
+    {% unless page.noindex %}
+    <script type="application/ld+json">
+    {% if page.layout == 'post' %}{
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": {{ page.title | jsonify }},
+      "description": {{ page_description | jsonify }},
+      "url": {{ canonical_url | jsonify }},
+      "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+      "author": {
+        "@type": "Person",
+        "name": "Patrick Mulder",
+        "url": "{{ site.url }}/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Patrick Mulder"
+      }
+    }{% else %}{
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      "name": "thinking_on thinking",
+      "description": {{ page_description | jsonify }},
+      "url": {{ canonical_url | jsonify }},
+      "author": {
+        "@type": "Person",
+        "name": "Patrick Mulder"
+      }
+    }{% endif %}
+    </script>
+    {% endunless %}
 
     <link rel="stylesheet" href="/static/css/style.css?v=2026-11-22">
     <script type="text/javascript" src="/static/js/jquery-1.6.1.min.js"></script>
@@ -66,5 +121,6 @@
     </div>
     <script data-goatcounter="https://thinkingonthinking.goatcounter.com/count"
             async src="//gc.zgo.at/count.js"></script>
+    <script defer src="/static/js/tracking.js?v=2026-12-04"></script>
   </body>
 </html>

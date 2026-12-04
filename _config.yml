@@ -1,3 +1,4 @@
+url: "https://thinkingonthinking.com"
 permalink: '/:title/'
 markdown: kramdown
 highlighter: rouge
