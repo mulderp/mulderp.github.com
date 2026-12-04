@@ -10,8 +10,8 @@ title: thinking_on thinking
     <p class="colophon-lead">
       I started this blog in 2012 to think out loud, inspired by conversations with
       <a href="/marvin-minsky-passed-away/">Marvin Minsky</a> and his <em>Society of Mind</em>.
-      Since then it has collected notes on how humans and machines think, building hardware,
-      learning software in Munich, and culture and chess.
+      Today it is where I follow my curiosity about technology and AI: reading models,
+      taking systems apart and writing down what I learn.
     </p>
     {% assign latest = site.posts.first %}
     <p class="colophon-latest">Latest: <a href="{{ latest.url }}">{{ latest.title }}</a> <span class="gray">· {{ latest.date | date: "%b %Y" }}</span></p>
@@ -20,129 +20,54 @@ title: thinking_on thinking
   <section class="constellation-grid" aria-label="Orbits">
 
     <article class="planet-card" id="planet-thinking-marvels">
-      <h2><span class="orbit-dot dot-marvels"></span>Thinking Marvels</h2>
-      <p class="planet-desc">How humans and machines think: Minsky's <em>Society of Mind</em>, cognitive models and visual languages.</p>
+      <h2><span class="orbit-dot dot-marvels"></span>Minds &amp; Machines</h2>
+      <p class="planet-desc">How models and minds work, from Minsky's <em>Society of Mind</em> to small diffusion models running in the browser.</p>
       <ul class="planet-links">
+        <li><a href="/tessera-tiny-pixel-diffuser/">Turning a man with a dog into pixel art by diffusion</a> <span class="planet-year">2026</span></li>
         <li><a href="/marvin-minsky-passed-away/">RIP Marvin Minsky (2003–2008 emails)</a> <span class="planet-year">2016</span></li>
-        <li><a href="/book-progress/">Keeping ideas simple</a> <span class="planet-year">2016</span></li>
-        <li><a href="/yasiv-book-graph/">Learning from a graph</a> <span class="planet-year">2017</span></li>
-        <li><a href="/visual-languages/">Visual languages for the web</a> <span class="planet-year">2014</span></li>
-        <li><a href="/on-education-innovation/">On education innovation</a> <span class="planet-year">2014</span></li>
       </ul>
-      {% assign n = 0 %}
-      {% capture items %}{% for post in site.posts %}{% include post_planet.html post=post %}{% if post_planet == "thinking-marvels" %}{% assign n = n | plus: 1 %}
-          <li><a href="{{ post.url }}">{{ post.title }}</a> <span class="planet-post-date">{{ post.date | date: "%b %Y" }}</span></li>{% endif %}{% endfor %}{% endcapture %}
-      <details class="planet-drawer">
-        <summary>All {{ n }} posts</summary>
-        <ul class="planet-post-list">{{ items }}
-        </ul>
-      </details>
     </article>
 
     <article class="planet-card" id="planet-physical-software">
       <h2><span class="orbit-dot dot-hardware"></span>Physical Software</h2>
-      <p class="planet-desc">Where code meets hardware: Arduino, embedded C, 3D printing.</p>
+      <p class="planet-desc">Where code meets hardware: toolchains, serial lines and microcontrollers.</p>
       <ul class="planet-links">
-        <li><a href="/learning-c-for-javascripters/">From JavaScript to C</a> <span class="planet-year">2016</span></li>
-        <li><a href="/I-broke-the-3d-printer/">I broke the 3D printer</a> <span class="planet-year">2017</span></li>
-        <li><a href="/espruino-javascript-on-bare-metal/">Espruino: JavaScript on bare metal</a> <span class="planet-year">2015</span></li>
-        <li><a href="/design-ofmodular-hardware/">Design of breakout boards</a> <span class="planet-year">2016</span></li>
-        <li><a href="/digital-and-analog/">Digital and analog interactions</a> <span class="planet-year">2015</span></li>
+        <li><a href="/an-arduino-sketch-from-scratch/">Building an Arduino sketch from scratch</a> <span class="planet-year">2015</span></li>
+        <li><a href="/serial-communication-with-nodejs/">Serial communication with Node.js</a> <span class="planet-year">2015</span></li>
       </ul>
-      {% assign n = 0 %}
-      {% capture items %}{% for post in site.posts %}{% include post_planet.html post=post %}{% if post_planet == "physical-software" %}{% assign n = n | plus: 1 %}
-          <li><a href="{{ post.url }}">{{ post.title }}</a> <span class="planet-post-date">{{ post.date | date: "%b %Y" }}</span></li>{% endif %}{% endfor %}{% endcapture %}
-      <details class="planet-drawer">
-        <summary>All {{ n }} posts</summary>
-        <ul class="planet-post-list">{{ items }}
-        </ul>
-      </details>
-    </article>
-
-    <article class="planet-card" id="planet-culture-chess">
-      <h2><span class="orbit-dot dot-culture"></span>Culture &amp; Chess</h2>
-      <p class="planet-desc">Music, art, travel and writing, and chess.</p>
-      <ul class="planet-links">
-        <li><a href="https://lichess.org/@/cheszdiver/blog" target="_blank" rel="noopener">Chess notes on Lichess ↗</a></li>
-        <li><a href="/beethoven-on-coursera/">Finding Beethoven on Coursera</a> <span class="planet-year">2017</span></li>
-        <li><a href="/voyage-en-france/">Voyage en France</a> <span class="planet-year">2020</span></li>
-        <li><a href="/modern-arts-in-houston/">Modern arts tour in Houston</a> <span class="planet-year">2016</span></li>
-        <li><a href="/some-thoughts-about-writing/">Some thoughts about writing</a> <span class="planet-year">2015</span></li>
-      </ul>
-      {% assign n = 0 %}
-      {% capture items %}{% for post in site.posts %}{% include post_planet.html post=post %}{% if post_planet == "culture-chess" %}{% assign n = n | plus: 1 %}
-          <li><a href="{{ post.url }}">{{ post.title }}</a> <span class="planet-post-date">{{ post.date | date: "%b %Y" }}</span></li>{% endif %}{% endfor %}{% endcapture %}
-      <details class="planet-drawer">
-        <summary>All {{ n }} posts</summary>
-        <ul class="planet-post-list">{{ items }}
-        </ul>
-      </details>
     </article>
 
     <article class="planet-card" id="planet-munich-lab">
-      <h2><span class="orbit-dot dot-munich"></span>Munich Lab &amp; Tech <span class="planet-years">2012–2016</span></h2>
-      <p class="planet-desc">Learning JavaScript, databases and infrastructure in public.</p>
+      <h2><span class="orbit-dot dot-munich"></span>Software Design</h2>
+      <p class="planet-desc">Architecture, abstractions and how state moves through a system.</p>
       <ul class="planet-links">
-        <li><a href="/how-I-start-liking-javascript-again/">How I am (re-)discovering JavaScript</a> <span class="planet-year">2013</span></li>
-        <li><a href="/unix-in-the-browser/">Browserify: Unix in the browser</a> <span class="planet-year">2014</span></li>
-        <li><a href="/Getting-Started-With-D3/">Getting started with D3</a> <span class="planet-year">2014</span></li>
-        <li><a href="/aql-for-twitter-analysis/">AQL for Twitter analysis</a> <span class="planet-year">2014</span></li>
-        <li><a href="/building-infrastructure/">Building infrastructure with Chef</a> <span class="planet-year">2013</span></li>
+        <li><a href="/key-value-pairs/">Syncing DOM and state</a> <span class="planet-year">2014</span></li>
+        <li><a href="/Software-Categories/">Start building libraries</a> <span class="planet-year">2013</span></li>
+        <li><a href="/event-driven-archicture/">Event-driven architecture</a> <span class="planet-year">2013</span></li>
+        <li><a href="/ruby-and-patterns/">Learning from patterns</a> <span class="planet-year">2013</span></li>
       </ul>
-      {% assign n = 0 %}
-      {% capture items %}{% for post in site.posts %}{% include post_planet.html post=post %}{% if post_planet == "munich-lab" %}{% assign n = n | plus: 1 %}
-          <li><a href="{{ post.url }}">{{ post.title }}</a> <span class="planet-post-date">{{ post.date | date: "%b %Y" }}</span></li>{% endif %}{% endfor %}{% endcapture %}
-      <details class="planet-drawer">
-        <summary>All {{ n }} posts</summary>
-        <ul class="planet-post-list">{{ items }}
-        </ul>
-      </details>
+    </article>
+
+    <article class="planet-card" id="planet-culture-chess">
+      <h2><span class="orbit-dot dot-culture"></span>Writing &amp; Chess</h2>
+      <p class="planet-desc">Writing, pitching ideas, and chess.</p>
+      <ul class="planet-links">
+        <li><a href="/writing-a-book/">Writing a book: a lesson in pitching</a> <span class="planet-year">2013</span></li>
+        <li><a href="https://lichess.org/@/cheszdiver/blog" target="_blank" rel="noopener">Chess notes on Lichess ↗</a></li>
+      </ul>
     </article>
   </section>
 
-  <!-- FULL CHRONOLOGICAL INDEX WITH TAGS -->
   <section class="full-archive-section" id="all-posts" aria-label="All posts">
     <div class="archive-header">
       <h2>All posts</h2>
-
-      <div class="tag-filter-bar" id="tag-filter-bar">
-        <button type="button" class="filter-chip active" data-filter="all">All ({{ site.posts | size }})</button>
-        <a class="filter-chip" href="#tag-ai" data-tag-filter="ai">#ai</a>
-        <a class="filter-chip" href="#tag-javascript" data-tag-filter="javascript">#javascript</a>
-        <a class="filter-chip" href="#tag-backbone" data-tag-filter="backbone">#backbone</a>
-        <a class="filter-chip" href="#tag-browserify" data-tag-filter="browserify">#browserify</a>
-        <a class="filter-chip" href="#tag-node" data-tag-filter="node">#node</a>
-        <a class="filter-chip" href="#tag-arduino" data-tag-filter="arduino">#arduino</a>
-        <a class="filter-chip" href="#tag-hardware" data-tag-filter="hardware">#hardware</a>
-        <a class="filter-chip" href="#tag-arangodb" data-tag-filter="arangodb">#arangodb</a>
-        <a class="filter-chip" href="#tag-chef" data-tag-filter="chef">#chef</a>
-        <a class="filter-chip" href="#tag-vagrant" data-tag-filter="vagrant">#vagrant</a>
-        <a class="filter-chip" href="#tag-ruby" data-tag-filter="ruby">#ruby</a>
-        <a class="filter-chip" href="#tag-design" data-tag-filter="design">#design</a>
-        <a class="filter-chip" href="#tag-writing" data-tag-filter="writing">#writing</a>
-        <a class="filter-chip" href="#tag-blogging" data-tag-filter="blogging">#blogging</a>
-        <a class="filter-chip" href="#tag-freelance" data-tag-filter="freelance">#freelance</a>
-      </div>
-      <p id="active-filter-status" class="filter-status hidden"></p>
     </div>
 
     <ul id="posts" class="indexed-posts-list">
       {% for post in site.posts %}
-        {% include post_planet.html post=post %}
-        {% assign clean_tags = post.tags | join: ' ' | remove: ',' | remove: '[' | remove: ']' | downcase | split: ' ' %}
-        <li class="post-index-row" data-planet="{{ post_planet }}" data-tags="{{ clean_tags | join: ' ' }}">
+        <li class="post-index-row">
           <div class="post-index-main">
-            <span class="orbit-dot {% if post_planet == 'thinking-marvels' %}dot-marvels{% elsif post_planet == 'physical-software' %}dot-hardware{% elsif post_planet == 'culture-chess' %}dot-culture{% else %}dot-munich{% endif %}" title="Orbit: {{ post_planet }}"></span>
             <a class="post-index-title" href="{{ post.url }}">{{ post.title }}</a>
-            {% if clean_tags.size > 0 %}
-              <span class="post-index-tags">
-                {% for tag in clean_tags %}
-                  {% if tag != "" %}
-                    <a class="tag-pill" href="#tag-{{ tag }}" data-tag-filter="{{ tag }}">#{{ tag }}</a>
-                  {% endif %}
-                {% endfor %}
-              </span>
-            {% endif %}
           </div>
           <span class="post-index-date">{{ post.date | date: "%b %Y" }}</span>
         </li>
@@ -151,98 +76,3 @@ title: thinking_on thinking
   </section>
 
 </div>
-
-<script type="text/javascript">
-(function() {
-  var rows = document.querySelectorAll('.post-index-row');
-  var chips = document.querySelectorAll('#tag-filter-bar .filter-chip');
-  var statusEl = document.getElementById('active-filter-status');
-
-  function applyFilter(mode, value) {
-    var visibleCount = 0;
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var show = true;
-      if (mode === 'tag' && value) {
-        var rowTags = (' ' + (row.getAttribute('data-tags') || '') + ' ');
-        show = rowTags.indexOf(' ' + value.toLowerCase() + ' ') !== -1;
-      } else if (mode === 'planet' && value) {
-        show = row.getAttribute('data-planet') === value;
-      }
-      row.style.display = show ? '' : 'none';
-      if (show) visibleCount++;
-    }
-
-    for (var j = 0; j < chips.length; j++) {
-      var chip = chips[j];
-      var isMatch = (mode === 'all' && chip.getAttribute('data-filter') === 'all') ||
-                    (mode === 'tag' && chip.getAttribute('data-tag-filter') === value) ||
-                    (mode === 'planet' && chip.getAttribute('data-planet-filter') === value);
-      if (isMatch) {
-        chip.classList.add('active');
-      } else {
-        chip.classList.remove('active');
-      }
-    }
-
-    if (statusEl) {
-      if (mode === 'all') {
-        statusEl.className = 'filter-status hidden';
-        statusEl.innerHTML = '';
-      } else {
-        var label = mode === 'tag' ? '#' + value : value.replace('-', ' ');
-        statusEl.className = 'filter-status';
-        statusEl.innerHTML = 'Showing <strong>' + visibleCount + '</strong> posts in <strong>' + label + '</strong> · <a href="#all-posts" id="clear-filter-link">Show all</a>';
-        var clearBtn = document.getElementById('clear-filter-link');
-        if (clearBtn) {
-          clearBtn.onclick = function(e) {
-            e.preventDefault();
-            history.replaceState(null, '', '#all-posts');
-            applyFilter('all', null);
-          };
-        }
-      }
-    }
-  }
-
-  document.addEventListener('click', function(e) {
-    var target = e.target.closest ? e.target.closest('[data-tag-filter],[data-planet-filter],[data-filter]') : null;
-    if (!target) return;
-    if (target.hasAttribute('data-filter')) {
-      e.preventDefault();
-      history.replaceState(null, '', '#all-posts');
-      applyFilter('all', null);
-    } else if (target.hasAttribute('data-planet-filter')) {
-      e.preventDefault();
-      var pf = target.getAttribute('data-planet-filter');
-      history.replaceState(null, '', '#orbit-' + pf);
-      applyFilter('planet', pf);
-    } else if (target.hasAttribute('data-tag-filter')) {
-      var tf = target.getAttribute('data-tag-filter');
-      applyFilter('tag', tf);
-      var allPosts = document.getElementById('all-posts');
-      if (allPosts && target.classList.contains('tag-pill')) {
-        allPosts.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-  });
-
-  function checkHash() {
-    var h = window.location.hash || '';
-    if (h.indexOf('#tag-') === 0) {
-      var tag = decodeURIComponent(h.slice(5)).toLowerCase();
-      applyFilter('tag', tag);
-      var section = document.getElementById('all-posts');
-      if (section) section.scrollIntoView();
-    } else if (h.indexOf('#orbit-') === 0) {
-      var planet = decodeURIComponent(h.slice(7)).toLowerCase();
-      applyFilter('planet', planet);
-      var section2 = document.getElementById('all-posts');
-      if (section2) section2.scrollIntoView();
-    }
-  }
-
-  window.addEventListener('hashchange', checkHash);
-  checkHash();
-})();
-</script>

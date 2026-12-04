@@ -12,7 +12,7 @@ blog: true
       <i class="icon-tags"></i>
       {% for tag in raw_tags %}
         {% if tag != "" %}
-          <a class="tag-pill" href="/#tag-{{ tag }}" title="View posts tagged with &quot;{{ tag }}&quot;">#{{ tag }}</a>
+          <span class="tag-pill">#{{ tag }}</span>
         {% endif %}
       {% endfor %}
     </div>

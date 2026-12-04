@@ -9,4 +9,5 @@ exclude:
   - README.md
   - ops
   - beginnings
+  - archive
   - node_modules
