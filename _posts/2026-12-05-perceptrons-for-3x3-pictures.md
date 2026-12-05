@@ -9,7 +9,7 @@ Look at these three simple 3×3 pictures—**A**, **B**, and **C**:
 
 [![Three 3×3 images A, B, and C](/static/images/perceptrons/01_three_images.png)](/static/images/perceptrons/01_three_images.png)
 
-If someone asks you, *"Is this the middle vertical line?"*, the answer is simple: **Yes** for **A**, **No** for **B**, **No** for **C**.
+If someone asks you, *"Is this a vertical line?"*, the answer is simple: **Yes** for **A**, **No** for **B**, **No** for **C**.
 
 If you are asked to build a machine that gives the same answers, it gets a bit more complicated. However, since we are getting used to machines giving us answers, it is worth looking closer at the models and ideas behind them.
 
