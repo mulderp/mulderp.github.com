@@ -116,7 +116,7 @@ In Epoch 2, **A** (`s = 2 > 0`), **B** (`s = −2 ≤ 0`), and **C** (`s = 0 ≤
 
 ---
 
-## 4. Three Insights—and the Center-Pixel Question
+## 4. What Happened to the Center Pixel?
 
 Let's look closer at what happened in those six steps:
 
