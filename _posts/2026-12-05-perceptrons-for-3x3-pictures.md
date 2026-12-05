@@ -27,23 +27,23 @@ If we shrink Rosenblatt's 20×20 eye down to a **3×3 grid**—just 9 squares (`
 
 ---
 
-## 1. Where Did Your Eyes Look? (Building a Detector by Hand)
+## 1. Building a Perceptron by Hand
 
 Look back at **A**, **B**, and **C** and ask yourself: when you checked whether an image was the middle vertical line, which squares did your eyes inspect?
 
 You checked the three squares down the middle column.
 
-Let's wire all 9 pixels into a single summing node `Σ` and build that idea by hand:
+This detector can be built like this: Wire all 9 pixels into a single summing node `Σ`:
 - Give the three middle-column wires a strength of `+1` (drawn as thick blue lines).
 - Leave the other six wires at `0` (thin dashed grey lines—dead wires).
-- Whenever we hold up an image, only black pixels (`1`) send their wire's strength into `Σ`; white pixels (`0`) send nothing.
+- Whenever we hold up an image, the masked pixels (`1`) add to the sum; white pixels (`0`) send nothing.
 
 Inside `Σ`, the signals arriving from all 9 wires add up to one number, the **score `s`**. Let's check what score `s` arrives for **A**, **B**, and **C**:
 - **A** has all three black pixels on the middle column: `s = 1 + 1 + 1 = 3`.
 - **B** (middle row) crosses the center square, picking up one blue wire: `s = 0 + 1 + 0 = 1`.
 - **C** (diagonal) also crosses the center square: `s = 0 + 1 + 0 = 1`.
 
-How many hits should `Σ` require before the machine says *Yes*? One hit isn't enough, because **B** and **C** both get `1`. All three middle squares must be black, so we set our cutoff anywhere between `1` and `3`—say, `2.5`:
+How many hits should `Σ` require before the machine says *Yes* to the "is it vertical?" question? One hit isn't enough, because **B** and **C** both get `1`. All three middle squares must be black, so we set our cutoff anywhere between `1` and `3`—say, `2.5`:
 
 [![Hand-built middle-vertical-line detector with middle column weights at +1 and threshold 2.5](/static/images/perceptrons/02_hand_built.png)](/static/images/perceptrons/02_hand_built.png)
 
@@ -54,13 +54,12 @@ So this is already a **perceptron**. Every technical term maps directly to a par
 - **Threshold:** the cutoff (`2.5`) above which the machine says *Yes* (`s > threshold`).
 - **Answer (`y`):** the machine's output (`1` for Yes, `0` for No).
 
-Let's name our vertical-line machine **`PVer`**. Because we can write down a 3×3 template and threshold that answer the question on **A**, **B**, and **C**, we know this task is **representable**—a single neuron can express it.
+Let's name our vertical-line machine **`PVer`** for Vertical Perceptron. Because we can write down a 3×3 template and threshold that answer the question on **A**, **B**, and **C**, we know this task is **representable**—a single neuron can express it.
 
 Now comes our next question: what if nobody draws the template for `PVer`?
 
----
 
-## 2. Wiping the Wires to Zero: Can `PVer` Learn Its Own Template?
+## 2. Can `PVer` Learn Its Own Template?
 
 Let's erase our hand-crafted template and set all 9 wires to `0`, keeping `threshold = 0` (so `PVer` says *Yes* only when `s > 0`).
 
