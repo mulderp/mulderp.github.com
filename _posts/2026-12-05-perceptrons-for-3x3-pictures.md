@@ -11,25 +11,27 @@ Look at these three simple 3×3 pictures—**A**, **B**, and **C**:
 
 If someone asks you, *"Is this a vertical line?"*, the answer is simple: **Yes** for **A**, **No** for **B**, **No** for **C**.
 
-If you are asked to build a machine that gives the same answers, it gets a bit more complicated. However, since we are getting used to machines giving us answers, it is worth looking closer at the models and ideas behind them.
+If you are asked to build a machine that gives the same answers, it gets a bit more complicated. However, since we are used to machines giving us answers (including much more complicated questions), it is worth looking closer at the models and ideas behind them.
 
 One of the earliest ideas behind these machines is the perceptron. What is it, and how does it work?
 
 ## Calculating vs. Recognizing (1943–1958)
 
-Turing's model and early computers were designed around **calculation**: feed in numbers, follow a strict `if / then` recipe step by step, and print out a result. This worked well for numbers, but things got more complicated for machines that had to deal with images.
+Turing's model and early computers were designed around **calculation**: feed in numbers, follow a fixed step-by-step recipe, and print a result. That works when someone can write the recipe down, but writing rules to recognize images was more complicated.
 
-In 1943, neurophysiologist Warren McCulloch and logician Walter Pitts described a simplified neuron, inspired by biology: it adds up incoming signals and answers yes or no ([McCulloch & Pitts, 1943](https://doi.org/10.1007/BF02478259); [free scan](https://jontallen.ece.illinois.edu/uploads/498-NS.S21/McCulloch-Pitts-1943-neural-networks-ocr.pdf)). A few years later they turned to how we recognize visual forms (Pitts & McCulloch, 1947), and in 1957–1958 psychologist **Frank Rosenblatt** turned the idea into a machine that could *learn* to classify images from examples, without being told the rule.
+In 1943, neurophysiologist Warren McCulloch and logician Walter Pitts proposed a radically simplified neuron ([McCulloch & Pitts, 1943](https://doi.org/10.1007/BF02478259); [free scan](https://jontallen.ece.illinois.edu/uploads/498-NS.S21/McCulloch-Pitts-1943-neural-networks-ocr.pdf)). Their neuron is either on or off. It fires when enough inputs are on at once, and a single "stop" input can block it. But someone had to set every connection by hand. The network couldn't learn.
 
-In 1958, digital computers filled entire rooms. By having these limits, Rosenblatt then built his **Mark I Perceptron** out of literal hardware: a 20×20 grid of 400 light-sensitive photocells acting as a tiny "eye," patch cords wiring the eye to the rest of the machine, and racks of potentiometers—**volume knobs turned by little electric motors** every time the machine guessed wrong.
+A few years later they turned to how we recognize visual forms (Pitts & McCulloch, 1947), and in 1957–1958 psychologist **Frank Rosenblatt** turned the idea into a machine that could *learn* to classify images from examples, without being told the rule.
 
-If we shrink Rosenblatt's 20×20 eye down to a **3×3 grid**—just 9 squares (`1` for black, `0` for white)—we can still explain some ideas behind today's neural networks. A 3×3 grid allows only 2⁹ = 512 different pictures. For now, let's start small and try to detect the vertical line in image A.
+Rosenblatt then built his idea as real hardware, the **Mark I Perceptron**. Its "eye" was a 20×20 grid of 400 light sensors. Wires connected the eye to rows of knobs, and each knob set how strongly one signal counted. When the machine guessed wrong, small electric motors turned the knobs.
+
+Let's shrink that eye to a **3×3 grid**: 9 squares, `1` for black, `0` for white. That allows only 2⁹ = 512 different pictures, which is small enough to work through by hand. We'll start by detecting the vertical line in image **A**.
 
 ---
 
 ## 1. Building a Perceptron by Hand
 
-Look back at **A**, **B**, and **C** and ask yourself: when you checked whether an image was the middle vertical line, which squares did your eyes inspect?
+Look back at the images **A**, **B**, and **C** and ask yourself: when you checked whether an image was the middle vertical line, which squares did your eyes inspect?
 
 You checked the three squares down the middle column.
 
@@ -38,10 +40,10 @@ This detector can be built like this: Wire all 9 pixels into a single summing no
 - Leave the other six wires at `0` (thin dashed grey lines—dead wires).
 - Whenever we hold up an image, the masked pixels (`1`) add to the sum; white pixels (`0`) send nothing.
 
-Inside `Σ`, the signals arriving from all 9 wires add up to one number, the **score `s`**. Let's check what score `s` arrives for **A**, **B**, and **C**:
-- **A** has all three black pixels on the middle column: `s = 1 + 1 + 1 = 3`.
-- **B** (middle row) crosses the center square, picking up one blue wire: `s = 0 + 1 + 0 = 1`.
-- **C** (diagonal) also crosses the center square: `s = 0 + 1 + 0 = 1`.
+Inside `Σ`, everything arriving on the 9 wires adds up to one number per image: the **score `s`**. The six grey wires always contribute `0`, so only the three blue wires matter. We list them top to bottom:
+- **A** (middle column) lights up all three blue wires: `s = 1 + 1 + 1 = 3`
+- **B** (middle row) only touches the center: `s = 0 + 1 + 0 = 1`
+- **C** (diagonal) also only touches the center: `s = 0 + 1 + 0 = 1`
 
 How many hits should `Σ` require before the machine says *Yes* to the "is it vertical?" question? One hit isn't enough, because **B** and **C** both get `1`. All three middle squares must be black, so we set our cutoff anywhere between `1` and `3`—say, `2.5`:
 
