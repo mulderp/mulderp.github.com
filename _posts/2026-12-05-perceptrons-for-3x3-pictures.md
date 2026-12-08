@@ -69,10 +69,16 @@ Right now, `PVer` is blind: every black pixel hits a `0` wire, so **A**, **B**, 
 
 To let `PVer` learn from its mistakes, we need a **teacher**:
 - **Target `t`:** the answer the teacher expects (`t = 1` for **A**, `t = 0` for **B** and **C**). An image paired with its target `t` is called an **example**.
-- **Error `e = t − y`:** comparing the teacher's target `t` with the machine's answer `y` leaves three possible cases:
-  - **`e = 0` (correct):** `y` matches `t`.
-  - **`e = +1` (too cautious):** the machine said *No* (`0`), but should have said *Yes* (`1`).
-  - **`e = −1` (too eager):** the machine said *Yes* (`1`), but should have said *No* (`0`).
+- **Error `e = t − y`:** subtract the machine's answer `y` from the teacher's target `t`. Both are `0` or `1`, so there are only four combinations and three possible errors:
+
+| Target `t` | Answer `y` | Error `e = t − y` | Meaning |
+|:---:|:---:|:---:|---|
+| 1 | 1 | 1 − 1 = 0 | correct |
+| 0 | 0 | 0 − 0 = 0 | correct |
+| 1 | 0 | 1 − 0 = **+1** | **too cautious** (a miss): said *No*, should have said *Yes* |
+| 0 | 1 | 0 − 1 = **−1** | **too eager** (a false alarm): said *Yes*, should have said *No* |
+
+We subtract in this order (`t − y`, not `y − t`) so that the sign of `e` tells us which way to turn the knobs: `+1` means the score `s` was too low and must go up, `−1` means it was too high and must come down. Note that `e` only tells the direction. It doesn't say *how far* `s` was from the threshold.
 
 Here is `PVer` before any learning step, judged against the teacher:
 
@@ -80,12 +86,135 @@ Here is `PVer` before any learning step, judged against the teacher:
 
 Our goal is to adjust the 9 weights so the error `e` drops to `0` on every example.
 
-How should `PVer` turn its knobs when it gets an example wrong? White pixels (`x = 0`) sent nothing into `Σ`—they weren't involved in the decision, so their wires stay untouched. Only the black pixels (`x = 1`) get changed (`w ← w + e · x`):
-- When `e = +1` (too cautious), add `+1` to the wire of every black pixel in that image so the score `s` goes up next time.
-- When `e = −1` (too eager), subtract `1` from the wire of every black pixel in that image (shown in red once a weight goes below `0`) so the score `s` goes down next time.
-- When `e = 0` (correct), change nothing.
+How should `PVer` turn its knobs when it gets an example wrong? The learning rule is simple: blame the pixels that were on. White pixels sent nothing into `Σ`, so they had no part in the mistake, and their wires stay untouched. Every black pixel gets its wire nudged by `e`: up after a miss, down after a false alarm, not at all when the guess was right. In one line: `w ← w + e · x`.
 
 > **Note for ML & math readers:** In a textbook perceptron, the threshold—usually written with a flipped sign as a learnable **bias** (`b = −threshold`)—is updated alongside the weights, scaled by a **learning rate** η. Here we fix `threshold = 0` (`bias = 0`) and set η = 1 so every weight stays a small integer, and we can watch how weight updates alone change the 3×3 template while the cutoff stays fixed.
+
+### From grid to vector
+
+To do math with an image, we read the 3×3 grid row by row and write it as one list of 9 numbers. That list is a **vector**:
+
+```
+ 0 1 0
+ 0 1 0    →   x_A = [0, 1, 0,  0, 1, 0,  0, 1, 0]
+ 0 1 0
+```
+
+`PVer`'s nine knobs are a vector too, the **weight vector** `w`, with one entry per square:
+
+```
+w = [w₀, w₁, w₂, w₃, w₄, w₅, w₆, w₇, w₈]
+```
+
+The grid is just a nice way to draw it. For the math, `w` and `x` are two lists of 9 numbers.
+
+### The score is a dot product
+
+`Σ` multiplies each knob by its pixel and adds everything up. That operation is called the **dot product**:
+
+```
+s = w · x = w₀x₀ + w₁x₁ + … + w₈x₈
+```
+
+Two vectors go in, one number comes out. Take our hand-built detector, line it up with each image, multiply position by position, then add up the row:
+
+```
+                top      middle   bottom
+w           = [0 1 0,   0 1 0,   0 1 0]
+
+x_A         = [0 1 0,   0 1 0,   0 1 0]   (vertical line)
+w × x_A     = [0 1 0,   0 1 0,   0 1 0]   → s = 1 + 1 + 1 = 3
+
+x_B         = [0 0 0,   1 1 1,   0 0 0]   (horizontal line)
+w × x_B     = [0 0 0,   0 1 0,   0 0 0]   → s = 1
+
+x_C         = [1 0 0,   0 1 0,   0 0 1]   (diagonal)
+w × x_C     = [0 0 0,   0 1 0,   0 0 0]   → s = 1
+```
+
+A position only counts when the template has a `1` **and** the pixel is black. So the dot product counts how much the image overlaps the template: **A** fills all three template squares, while **B** and **C** each only share the center.
+
+For learning we use `threshold = 0` (see above): `PVer` answers *Yes* (`y = 1`) if `s > 0`, and *No* (`y = 0`) otherwise. (Our hand-built detector needed `2.5`; with a threshold of `0` it would also say *Yes* to **B** and **C**.)
+
+### Learning: add the image to the weights
+
+After each guess, `PVer` compares its answer `y` with the target `t` and computes the error:
+
+```
+e = t − y      (+1 = too cautious, −1 = too eager, 0 = correct)
+```
+
+Many textbooks and code examples write the target as `y` and the machine's answer as `ŷ` ("y-hat"), so the same formula appears as `e = y − ŷ`.
+
+`e` is a single number. The update uses it for all nine knobs at once:
+
+```
+w ← w + e · x
+```
+
+In words: **scale the image by `e`, then add it to the weights.** White pixels are `0`, so their knobs don't move. Black pixels are `1`, so their knobs move by `e`. This is "blame the pixels that were on", written as vector addition.
+
+Here's Step 2 of the training below, the false alarm on **B**. After Step 1 the weights happen to equal our hand-built template, so **B** scores `s = 1 > 0`. That gives `y = 1`, but the target is `t = 0`, so `e = 0 − 1 = −1`:
+
+```
+w        = [ 0, 1, 0,   0, 1, 0,   0, 1, 0]
+e · x_B  = [ 0, 0, 0,  −1,−1,−1,   0, 0, 0]
+─────────────────────────────────────────────
+w (new)  = [ 0, 1, 0,  −1, 0,−1,   0, 1, 0]
+```
+
+Folded back into a grid, that's the new template:
+
+```
+ 0  1  0
+−1  0 −1
+ 0  1  0
+```
+
+A miss (`e = +1`) **adds** the image to `w` and pulls the template toward it. A false alarm (`e = −1`) **subtracts** the image and pushes the template away.
+
+### In code
+
+```python
+import numpy as np
+
+x_A = np.array([0,1,0, 0,1,0, 0,1,0])   # vertical line   (t = 1)
+x_B = np.array([0,0,0, 1,1,1, 0,0,0])   # horizontal line (t = 0)
+x_C = np.array([1,0,0, 0,1,0, 0,0,1])   # diagonal        (t = 0)
+examples = [(x_A, 1), (x_B, 0), (x_C, 0)]
+
+w = np.zeros(9, dtype=int)              # nine knobs, all at 0
+
+for epoch in range(2):
+    for x, t in examples:
+        s = w @ x                       # dot product → one number
+        y = 1 if s > 0 else 0           # answer: yes / no
+        e = t - y                       # +1, −1 or 0
+        w = w + e * x                   # add (or subtract) the image
+
+print(w)   # [ 0  1  0 -1  0 -1  0  1  0]
+```
+
+### Preview: from vectors to matrices
+
+One perceptron is one weight vector. If we want three detectors, for vertical, horizontal and diagonal, we stack their weight vectors as the rows of a **weight matrix** `W` (3×9). A single matrix–vector product then computes all three scores at once:
+
+```
+s = W x      → 3 scores, one per detector
+```
+
+And if we also stack the images as rows of a matrix `X` (3×9), one product scores every image with every detector:
+
+```
+S = X Wᵀ
+
+             vertical  horizontal  diagonal
+image A         3          1           1
+image B         1          3           1
+image C         1          1           3
+```
+
+Every entry is a dot product, one image against one detector. That's all a layer of a neural network does.
 
 ---
 
@@ -104,9 +233,9 @@ We can read the training run from left to right in four columns:
 [![PVer training timeline for Epoch 1](/static/images/perceptrons/04_pver_epoch1.png)](/static/images/perceptrons/04_pver_epoch1.png)
 
 Let's follow the three steps of Epoch 1:
-- **Step 1 (Image A):** Starting from all zeros, **A** gets score `s = 0`—too cautious (`e = +1`). `PVer` adds `+1` to **A**'s three middle-column squares. Look at column ④ right after Step 1: **A** now passes (`s = 3 ✓`), but fixing **A** just broke both **B** (`s = 1 ✗`) and **C** (`s = 1 ✗`), because turning up the center square pushed their scores above `0`.
-- **Step 2 (Image B):** With those new weights, **B** gets score `s = 0 + 1 + 0 = 1`—too eager (`e = −1`). `PVer` subtracts `1` across **B**'s middle row: middle-left and middle-right drop to `−1` (red), and the shared center square drops back to `0` (`1 → 0`). In column ④ we now have `A ✓ (s = 2)`, `B ✓ (s = −2)`, and `C ✓ (s = 0)`.
-- **Step 3 (Image C):** Because Step 2 already returned the center weight to `0`, **C**'s diagonal gets `s = 0 + 0 + 0 = 0`—correct (`e = 0`, `no change`).
+- **Step 1 (Image A):** Starting from all zeros, **A** gets score `s = 0`, so `y = 0`. The target is `t = 1`, so `e = 1 − 0 = +1`: too cautious. `PVer` adds `+1` to **A**'s three middle-column squares. Look at column ④ right after Step 1: **A** now passes (`s = 3 ✓`), but fixing **A** just broke both **B** (`s = 1 ✗`) and **C** (`s = 1 ✗`), because turning up the center square pushed their scores above `0`.
+- **Step 2 (Image B):** With those new weights, **B** gets score `s = 0 + 1 + 0 = 1 > 0`, so `y = 1`. The target is `t = 0`, so `e = 0 − 1 = −1`: too eager. `PVer` subtracts `1` across **B**'s middle row: middle-left and middle-right drop to `−1` (red), and the shared center square drops back to `0` (`1 → 0`). In column ④ we now have `A ✓ (s = 2)`, `B ✓ (s = −2)`, and `C ✓ (s = 0)`.
+- **Step 3 (Image C):** Because Step 2 already returned the center weight to `0`, **C**'s diagonal gets `s = 0 + 0 + 0 = 0`, so `y = 0`. The target is `t = 0`, so `e = 0 − 0 = 0`: correct, `no change`.
 
 Steps 1, 2, and 3 walked through all three error cases (`+1`, `−1`, `0`) in one pass. Still, because weights changed mid-epoch *after* **A** was checked, `PVer` has to run one more cycle to verify that Step 2 didn't undo Step 1.
 
@@ -116,24 +245,14 @@ Steps 1, 2, and 3 walked through all three error cases (`+1`, `−1`, `0`) in on
 
 In Epoch 2, **A** (`s = 2 > 0`), **B** (`s = −2 ≤ 0`), and **C** (`s = 0 ≤ 0`) all finish with `e = 0` and `no change`. Six steps in total, two updates, `Errors per epoch: 2 → 0`—training stops.
 
----
+Two things are worth noticing in those six steps:
 
-## 4. What Happened to the Center Pixel?
-
-Let's look closer at what happened in those six steps:
-
-1. **Fixing one example can break another.**  
-   In Step 1, repairing **A** broke **B** and **C** (`✓ → ✗`). In Step 2, repairing **B** also fixed **C** before **C** even got its turn. That tug-of-war is why a single pass is not enough—only a full zero-error epoch shows that one set of weights works for all examples at once.
-2. **Why did the center pixel end up at `0`—even though it belongs to the vertical line?**  
-   Compare the template we built by hand (`0 1 0 / 0 1 0 / 0 1 0` with `threshold = 2.5`) with the template `PVer` learned (`0 1 0 / -1 0 -1 / 0 1 0` with `threshold = 0`). Learning didn't copy our mask; it settled on `+1` at top and bottom, `−1` on the left and right, and `0` in the middle.
-   - *Mechanically:* Step 1 (**A**) pushed the center up (`0 → +1`), and Step 2 (**B**) pulled it right back down (`+1 → 0`). Since **A**'s top-middle (`+1`) and bottom-middle (`+1`) weights already gave `s = 2 > 0`, **A** didn't need the center weight.
-   - *Intuitively:* The center square is black in **A**, **B**, and **C**. Imagine playing *Guess Who?* when every suspect is wearing glasses—asking *"Are they wearing glasses?"* gives you no clue who is who. Putting `+1` on the center square helps **B** and **C** just as much as **A**. The tug-of-war canceled the shared pixel out to `0` and kept only pixels that tell **A** apart from **B** and **C**.
-3. **Errors per epoch (`2 → 0`) is a baby loss curve.**  
-   Counting mistakes per pass (`2` in Epoch 1, `0` in Epoch 2) is a small version of the training error curves we watch when training larger neural networks.
+- **Fixing one example can break another.** In Step 1, repairing **A** broke **B** and **C** (`✓ → ✗`). In Step 2, repairing **B** also fixed **C** before **C** even got its turn. Only a full zero-error epoch shows that one set of weights works for all examples at once.
+- **`Errors per epoch: 2 → 0` is a baby loss curve.** Counting mistakes per pass is a small version of the training error curves people watch when training larger neural networks.
 
 ---
 
-## 5. What Did `PVer` Actually Learn?
+## 4. What Did `PVer` Actually Learn?
 
 `PVer` made zero errors on **A**, **B**, and **C**. Does that mean it really recognizes *"Is this the middle vertical line?"* across all 512 possible 3×3 pictures?
 
@@ -142,7 +261,7 @@ Let's test the learned template (`0 1 0 / -1 0 -1 / 0 1 0`, `threshold = 0`) on 
 [![Testing the learned PVer template on six unseen 3×3 images](/static/images/perceptrons/06_what_it_learned.png)](/static/images/perceptrons/06_what_it_learned.png)
 
 Let's check the verdicts against our question (*"Is this the middle vertical line?"*):
-- **Middle column with the center missing (`s = 2 → Yes ✗`):** Because the center weight is `0`, `PVer` cannot tell whether the center pixel is black or white. Even with a hole in the middle, the line still scores `s = 1 + 1 = 2 > 0` and gets a wrong *Yes*.
+- **Middle column with the center missing (`s = 2 → Yes ✗`):** Because the center weight is `0`, `PVer` cannot tell whether the center pixel is black or white. Even with a hole in the middle, the line still scores `s = 1 + 1 = 2 > 0` and gets a wrong *Yes*. (Why would learning switch off a pixel that belongs to the line? That puzzle opens the next post.)
 - **Single dot at top-middle (`s = 1 → Yes ✗`) and top horizontal row (`s = 1 → Yes ✗`):** Both touch the `+1` weight at top-middle and miss the `−1` weights on the middle row, so `s = 1 > 0` produces *Yes* even for a single dot or a horizontal line.
 - **Left and right vertical columns (`s = −1 → No ✓`) and all 9 pixels black (`s = 0 → No ✓`):** The left and right columns each hit a `−1` weight (`s = −1 ≤ 0`), and on an all-black image the two `+1` and two `−1` weights cancel out (`s = 0 ≤ 0`). Since none of these three is the *middle* vertical line, *No* is the right answer.
 
@@ -152,6 +271,4 @@ A machine only learns what its examples force it to distinguish. Three pictures 
 
 ## What's Next?
 
-If three clean examples leave `PVer` with blind spots like these, what happens when we add more examples or ask different questions?
-
-In the next posts, we will add images with stray pixels to see how extra examples sharpen the template, train detectors for horizontal (`PHori`) and diagonal (`PDiag`) lines, and then try a 3×3 corner question (`PXor`) where the weights keep changing and never settle—the kind of problem Marvin Minsky and Seymour Papert used in their 1969 critique.
+`PVer` passed its exam on **A**, **B**, and **C** and still says *Yes* to a single dot. In the next post we look at why: why the center pixel was switched off, what three examples can and cannot teach, and how more examples narrow down what `PVer` learns. We will also wire several perceptrons together, each answering one small yes/no question, to detect patterns that are more complicated than one line.
